@@ -1,0 +1,410 @@
+{% extends "base.html" %}
+
+{% block title %}Portefeuille - CryptoShield{% endblock %}
+
+{% block content %}
+<div class="hero-section mb-5">
+    <h2 class="text-primary">
+        <i class="fas fa-wallet me-2"></i>Portefeuille
+    </h2>
+    <p class="text-muted">Gérez vos adresses Bitcoin et surveillez vos fonds</p>
+</div>
+
+<!-- Solde total -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-dark border-primary">
+            <div class="card-body text-center">
+                <i class="fas fa-coins fa-3x text-primary mb-3"></i>
+                <h3 class="text-primary">{{ "%.8f"|format(balance.total or 0) }} BTC</h3>
+                <p class="text-muted mb-0">Solde total du portefeuille</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions du portefeuille -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-dark border-secondary">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>Actions du portefeuille
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <button id="generateAddressBtn" class="btn btn-primary w-100">
+                            <i class="fas fa-plus me-2"></i>Nouvelle adresse
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button id="refreshWalletBtn" class="btn btn-success w-100">
+                            <i class="fas fa-sync-alt me-2"></i>Actualiser
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button id="exportWalletBtn" class="btn btn-info w-100">
+                            <i class="fas fa-download me-2"></i>Exporter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Adresses -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-dark border-success">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-map-marker-alt me-2"></i>Adresses ({{ addresses|length }})
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if addresses %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover">
+                        <thead>
+                            <tr>
+                                <th>Index</th>
+                                <th>Adresse</th>
+                                <th>Solde</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for address in addresses %}
+                            <tr>
+                                <td>{{ loop.index0 }}</td>
+                                <td>
+                                    <code class="text-primary">{{ address }}</code>
+                                    <button class="btn btn-sm btn-outline-primary ms-2" onclick="copyToClipboard('{{ address }}')">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                </td>
+                                <td>
+                                    <span class="address-balance" data-address="{{ address }}">
+                                        <i class="fas fa-spinner fa-spin"></i> Chargement...
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="https://mempool.space/testnet/address/{{ address }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                        <i class="fas fa-external-link-alt"></i> Explorer
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Aucune adresse générée</p>
+                    <button id="generateFirstAddressBtn" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Générer votre première adresse
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- UTXOs -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-dark border-warning">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cube me-2"></i>UTXOs disponibles ({{ utxos|length }})
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if utxos %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover">
+                        <thead>
+                            <tr>
+                                <th>Adresse</th>
+                                <th>Montant</th>
+                                <th>Confirmations</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for utxo in utxos %}
+                            <tr>
+                                <td>
+                                    <code class="text-primary">{{ utxo.address[:20] }}...</code>
+                                </td>
+                                <td>
+                                    <span class="text-success">{{ "%.8f"|format(utxo.amount) }} BTC</span>
+                                </td>
+                                <td>
+                                    {% if utxo.confirmations >= 6 %}
+                                        <span class="badge bg-success">{{ utxo.confirmations }}</span>
+                                    {% elif utxo.confirmations >= 1 %}
+                                        <span class="badge bg-warning">{{ utxo.confirmations }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">0</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="https://mempool.space/testnet/tx/{{ utxo.txid }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                        <i class="fas fa-external-link-alt"></i> TX
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-cube fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Aucun UTXO disponible</p>
+                    <a href="{{ url_for('faucet_page') }}" class="btn btn-warning text-dark">
+                        <i class="fas fa-faucet me-2"></i>Obtenir des fonds de test
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques du portefeuille -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card bg-dark border-info">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Répartition des fonds
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="walletChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card bg-dark border-primary">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Informations
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush bg-transparent">
+                    <li class="list-group-item bg-transparent text-light">
+                        <i class="fas fa-network-wired me-2 text-primary"></i>
+                        <strong>Réseau:</strong> Testnet
+                    </li>
+                    <li class="list-group-item bg-transparent text-light">
+                        <i class="fas fa-key me-2 text-primary"></i>
+                        <strong>Type:</strong> HD Wallet (BIP32)
+                    </li>
+                    <li class="list-group-item bg-transparent text-light">
+                        <i class="fas fa-shield-alt me-2 text-primary"></i>
+                        <strong>Sécurité:</strong> Clés dérivées
+                    </li>
+                    <li class="list-group-item bg-transparent text-light">
+                        <i class="fas fa-sync-alt me-2 text-primary"></i>
+                        <strong>Dernière mise à jour:</strong> <span id="lastUpdate">Maintenant</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+   
+    // Charger les soldes des adresses
+    loadAddressBalances();
+    
+    // Configuration des boutons avec onclick direct
+    const generateBtn = document.getElementById('generateAddressBtn');
+    const generateFirstBtn = document.getElementById('generateFirstAddressBtn');
+    
+    if (generateBtn) {
+        generateBtn.onclick = function() {
+            generateAddress();
+        };
+    } else {
+        console.error('Bouton generateAddressBtn non trouvé !');
+    }
+    
+    if (generateFirstBtn) {
+        generateFirstBtn.onclick = function() {
+            generateAddress();
+        };
+    } else {
+        console.log('Bouton generateFirstAddressBtn non trouvé (normal si pas d\'adresses)');
+    }
+    
+    // Actualiser le portefeuille
+    const refreshBtn = document.getElementById('refreshWalletBtn');
+    if (refreshBtn) {
+        refreshBtn.onclick = function() {
+            refreshWallet();
+        };
+    } else {
+        console.error('Bouton refreshWalletBtn non trouvé !');
+    }
+    
+    // Exporter le portefeuille
+    const exportBtn = document.getElementById('exportWalletBtn');
+    if (exportBtn) {
+        exportBtn.onclick = function() {
+            exportWallet();
+        };
+    } else {
+        console.error('Bouton exportWalletBtn non trouvé !');
+    }
+    
+    // Initialiser le graphique
+    initializeWalletChart();
+    
+    console.log('Initialisation terminée');
+});
+
+function loadAddressBalances() {
+    const balanceElements = document.querySelectorAll('.address-balance');
+    balanceElements.forEach(element => {
+        const address = element.dataset.address;
+        fetch(`/api/wallet/balance/${address}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.balance !== undefined) {
+                    element.innerHTML = `<span class="text-success">${(data.balance / 100000000).toFixed(8)} BTC</span>`;
+                } else {
+                    element.innerHTML = '<span class="text-muted">0.00000000 BTC</span>';
+                }
+            })
+            .catch(error => {
+                element.innerHTML = '<span class="text-danger">Erreur</span>';
+                console.error('Erreur lors du chargement du solde:', error);
+            });
+    });
+}
+
+function generateAddress() {   
+    fetch('/api/wallet/generate-address', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => {
+        console.log('Réponse reçue:', response.status);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('Données reçues:', data);
+        if (data.success) {
+            showAlert('Adresse générée avec succès!', 'success');
+            setTimeout(() => {
+                window.location.reload();
+            }, 1500);
+        } else {
+            showAlert('Erreur lors de la génération de l\'adresse: ' + (data.error || 'Erreur inconnue'), 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur lors de la génération:', error);
+        showAlert('Erreur lors de la génération de l\'adresse: ' + error.message, 'danger');
+    });
+}
+
+function refreshWallet() {
+    showAlert('Actualisation en cours...', 'info');
+    setTimeout(() => {
+        window.location.reload();
+    }, 1000);
+}
+
+function exportWallet() {
+    showAlert('Fonctionnalité d\'export en cours de développement', 'info');
+}
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        showAlert('Adresse copiée dans le presse-papiers!', 'success');
+    }).catch(() => {
+        showAlert('Erreur lors de la copie', 'danger');
+    });
+}
+
+function initializeWalletChart() {
+    const ctx = document.getElementById('walletChart');
+    if (!ctx) return;
+    
+    const addresses = {{ addresses|tojson }};
+    
+    if (addresses.length === 0) {
+        return;
+    }
+    
+    // Données simulées pour le graphique
+    const data = {
+        labels: addresses.map((_, index) => `Adresse ${index}`),
+        datasets: [{
+            data: addresses.map(() => Math.random() * 100),
+            backgroundColor: [
+                '#3EEDA6',
+                '#2dd894',
+                '#1cc783',
+                '#0bb672',
+                '#0aa561'
+            ]
+        }]
+    };
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: data,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#ffffff'
+                    }
+                }
+            }
+        }
+    });
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.hero-section');
+    container.parentNode.insertBefore(alertDiv, container.nextSibling);
+    
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 5000);
+}
+</script>
+{% endblock %}

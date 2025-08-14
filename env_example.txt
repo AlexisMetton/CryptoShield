@@ -1,0 +1,20 @@
+# Configuration CryptoShield
+FLASK_ENV=development
+FLASK_DEBUG=True
+SECRET_KEY=your-secret-key-here
+
+# Configuration Bitcoin Testnet
+BITCOIN_TESTNET=True
+BITCOIN_RPC_HOST=localhost
+BITCOIN_RPC_PORT=18332
+BITCOIN_RPC_USER=your-rpc-user
+BITCOIN_RPC_PASSWORD=your-rpc-password
+
+# Configuration CoinJoin
+COINJOIN_MIN_PARTICIPANTS=3
+COINJOIN_MAX_PARTICIPANTS=10
+COINJOIN_MIN_AMOUNT=0.001
+COINJOIN_MAX_AMOUNT=1.0
+
+# Configuration API (optionnel)
+BLOCKCHAIN_INFO_API_KEY=your-api-key

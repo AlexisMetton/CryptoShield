@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}À propos - CryptoShield{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="hero-section mb-5">
+            <h2 class="text-primary text-center mb-4">
+                <i class="fas fa-info-circle me-3"></i>À propos de CryptoShield
+            </h2>
+            <p class="lead text-center">
+                Projet éducatif pour tester et comprendre CoinJoin sur Bitcoin
+            </p>
+        </div>
+
+        <!-- Qu'est-ce que CryptoShield -->
+        <div class="card bg-dark border-primary mb-4">
+            <div class="card-header bg-primary">
+                <h4 class="mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>Qu'est-ce que CryptoShield?
+                </h4>
+            </div>
+            <div class="card-body">
+                <p>
+                    CryptoShield est un projet éducatif open-source conçu pour tester et expérimenter 
+                    avec la technique CoinJoin sur le réseau Bitcoin testnet. L'objectif est de fournir 
+                    une interface simple et intuitive pour comprendre comment fonctionne l'anonymisation 
+                    des transactions Bitcoin.
+                </p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h6 class="text-primary">Objectifs</h6>
+                        <ul>
+                            <li>Éduquer sur CoinJoin et la confidentialité Bitcoin</li>
+                            <li>Fournir un environnement de test sécurisé</li>
+                            <li>Démontrer les avantages de l'anonymisation</li>
+                            <li>Faciliter l'apprentissage des techniques de confidentialité</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success">Fonctionnalités</h6>
+                        <ul>
+                            <li>Simulation de sessions CoinJoin</li>
+                            <li>Analyse d'anonymat en temps réel</li>
+                            <li>Interface web moderne et intuitive</li>
+                            <li>Intégration avec le testnet Bitcoin</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CoinJoin expliqué -->
+        <div class="card bg-dark border-success mb-4">
+            <div class="card-header bg-success">
+                <h4 class="mb-0">
+                    <i class="fas fa-users me-2"></i>CoinJoin expliqué
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-success">Le problème</h6>
+                        <p>
+                            Bitcoin est un réseau public où toutes les transactions sont visibles. 
+                            Cela signifie que n'importe qui peut analyser la blockchain pour tracer 
+                            les mouvements de fonds et identifier les participants.
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-info">La solution CoinJoin</h6>
+                        <p>
+                            CoinJoin combine plusieurs transactions en une seule, rendant impossible 
+                            de déterminer qui a envoyé quoi à qui. Plus il y a de participants, 
+                            plus l'anonymat est élevé.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h6 class="text-warning">Exemple concret</h6>
+                    <div class="al alert-info">
+                        <strong>Scénario:</strong> 5 personnes veulent chacune envoyer 0.1 BTC.<br>
+                        <strong>Sans CoinJoin:</strong> 5 transactions séparées, facilement traçables.<br>
+                        <strong>Avec CoinJoin:</strong> 1 transaction avec 5 entrées et 5 sorties de 0.1 BTC chacune.<br>
+                        <strong>Résultat:</strong> Impossible de savoir qui a envoyé à qui !
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sécurité et avertissements -->
+        <div class="card bg-dark border-warning mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Sécurité et avertissements
+                </h4>
+            </div>
+            <div class="card-body">               
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-warning">Ce que fait CryptoShield</h6>
+                        <ul>
+                            <li>Simule des transactions CoinJoin</li>
+                            <li>Utilise le testnet Bitcoin</li>
+                            <li>Fournit des analyses éducatives</li>
+                            <li>Démontre les concepts</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-danger">Ce que CryptoShield NE fait PAS</h6>
+                        <ul>
+                            <li>N'effectue pas de vraies transactions</li>
+                            <li>N'utilise pas de vrais bitcoins</li>
+                            <li>N'est pas un portefeuille sécurisé</li>
+                            <li>N'est pas prêt pour la production</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technologies utilisées -->
+        <div class="card bg-dark border-info mb-4">
+            <div class="card-header bg-info">
+                <h4 class="mb-0">
+                    <i class="fas fa-code me-2"></i>Technologies utilisées
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6 class="text-info">Backend</h6>
+                        <ul>
+                            <li>Python 3.8+</li>
+                            <li>Flask (framework web)</li>
+                            <li>Flask-SocketIO (WebSockets)</li>
+                            <li>Cryptography (sécurité)</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-success">Frontend</h6>
+                        <ul>
+                            <li>HTML5 & CSS3</li>
+                            <li>Bootstrap 5</li>
+                            <li>JavaScript (ES6+)</li>
+                            <li>Chart.js (graphiques)</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-warning">Bitcoin</h6>
+                        <ul>
+                            <li>Testnet Bitcoin</li>
+                            <li>APIs publiques</li>
+                            <li>Simulation CoinJoin</li>
+                            <li>Analyse d'anonymat</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contribution et développement -->
+        <div class="card bg-dark border-secondary">
+            <div class="card-header bg-secondary">
+                <h4 class="mb-0">
+                    <i class="fas fa-hands-helping me-2"></i>Contribution et développement
+                </h4>
+            </div>
+            <div class="card-body">
+                <p>
+                    CryptoShield est un projet open-source. Les contributions sont les bienvenues !
+                </p>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary">Comment contribuer</h6>
+                        <ul>
+                            <li>Signaler des bugs</li>
+                            <li>Proposer des améliorations</li>
+                            <li>Soumettre des pull requests</li>
+                            <li>Améliorer la documentation</li>
+                            <li>Ajouter de nouvelles fonctionnalités</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success">Domaines d'amélioration</h6>
+                        <ul>
+                            <li>Interface utilisateur</li>
+                            <li>Simulation CoinJoin</li>
+                            <li>Analyses d'anonymat</li>
+                            <li>Documentation</li>
+                            <li>Tests unitaires</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <div class="al alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> Ce projet est en développement actif. 
+                        Les fonctionnalités peuvent changer et des bugs peuvent être présents.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

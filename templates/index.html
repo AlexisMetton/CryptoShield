@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - CryptoShield{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto text-center">
+        <div class="hero-section mb-5">
+            <h1 class="display-4 fw-bold text-primary mb-4">
+                <img src="{{ url_for('static', filename='img/logo_cryptoshield.png') }}" alt="Logo" class="img-fluid" style="max-height: 100px;">
+            </h1>
+            <p class="lead mb-4">
+                Testez et expérimentez avec CoinJoin sur le testnet Bitcoin pour anonymiser vos transactions
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card bg-dark border-primary h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-3x text-success mb-3"></i>
+                <h5 class="card-title">CoinJoin</h5>
+                <p class="card-text">
+                    Technique d'anonymisation qui mélange les transactions de plusieurs utilisateurs 
+                    pour brouiller les pistes et améliorer la confidentialité.
+                </p>
+                <a href="{{ url_for('create_session') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Créer une session
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-dark border-warning h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-network-wired fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">Testnet Bitcoin</h5>
+                <p class="card-text">
+                    Utilisez le réseau de test Bitcoin pour expérimenter en toute sécurité 
+                    sans risquer de perdre de vrais fonds.
+                </p>
+                <a href="{{ url_for('testnet_page') }}" class="btn btn-warning text-dark">
+                    <i class="fas fa-info-circle me-2"></i>En savoir plus
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-dark border-info h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-3x text-info mb-3"></i>
+                <h5 class="card-title">Analyse & Tests</h5>
+                <p class="card-text">
+                    Visualisez les métriques d'anonymat, testez différentes configurations 
+                    et analysez l'efficacité de vos sessions CoinJoin.
+                </p>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-info text-dark">
+                    <i class="fas fa-chart-bar me-2"></i>Tableau de bord
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card bg-dark border-secondary">
+            <div class="card-header bg-secondary">
+                <h5 class="mb-0">
+                    <i class="fas fa-rocket me-2"></i>Démarrage rapide
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-1 me-2"></i>Créer une session</h6>
+                        <p class="small text-muted">
+                            Définissez le montant et le nombre de participants pour votre session CoinJoin.
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-2 me-2"></i>Rejoindre la session</h6>
+                        <p class="small text-muted">
+                            Attendez que d'autres participants rejoignent ou simulez leur présence.
+                        </p>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-3 me-2"></i>Exécuter la transaction</h6>
+                        <p class="small text-muted">
+                            Lancez la transaction CoinJoin une fois que tous les participants sont prêts.
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-4 me-2"></i>Analyser les résultats</h6>
+                        <p class="small text-muted">
+                            Consultez les métriques d'anonymat et l'efficacité de l'anonymisation.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('create_session') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-play me-2"></i>Commencer maintenant
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-lg-10 mx-auto">
+        <div class="card bg-dark border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>Comment fonctionne CoinJoin?
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-warning">Problème de confidentialité</h6>
+                        <p class="small">
+                            Les transactions Bitcoin sont publiques et traçables. 
+                            Chaque transaction peut être analysée pour identifier les participants.
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success">Solution CoinJoin</h6>
+                        <p class="small">
+                            Plusieurs utilisateurs combinent leurs transactions en une seule, 
+                            rendant impossible de déterminer qui a envoyé quoi à qui.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <div class="al alert-warning">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Exemple:</strong> Si 5 personnes participent à une session CoinJoin, 
+                        l'ensemble d'anonymat est de 5, ce qui signifie qu'il y a 1 chance sur 5 
+                        de deviner correctement l'origine d'une transaction.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

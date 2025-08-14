@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+
+{% block title %}Obtenir des bitcoins de test - CryptoShield{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <!-- En-tête -->
+        <div class="hero-section mb-5">
+            <h2 class="text-primary text-center mb-4">
+                <i class="fas fa-faucet me-3"></i>Obtenir des bitcoins de test
+            </h2>
+            <p class="lead text-center">
+                Guide complet pour obtenir gratuitement des bitcoins de test et commencer à tester CoinJoin
+            </p>
+        </div>
+
+        <!-- Guide de démarrage rapide -->
+        <div class="card bg-dark border-success mb-4">
+            <div class="card-header bg-success">
+                <h4 class="mb-0">
+                    <i class="fas fa-rocket me-2"></i>Guide de démarrage rapide
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for step in quick_start.steps %}
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                     style="width: 40px; height: 40px; font-weight: bold;">
+                                    {{ step.step }}
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="text-primary">{{ step.title }}</h6>
+                                <p class="text-muted small mb-0">{{ step.description }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="mt-4">
+                    <h6 class="text-success">💡 Conseils importants :</h6>
+                    <ul class="list-unstyled">
+                        {% for tip in quick_start.tips %}
+                        <li><i class="fas fa-check text-success me-2"></i>{{ tip }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Faucets disponibles -->
+        <div class="card bg-dark border-primary mb-4">
+            <div class="card-header bg-primary">
+                <h4 class="mb-0">
+                    <i class="fas fa-tint me-2"></i>Faucets disponibles
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    {% for faucet in faucets %}
+                    <div class="col-md-4">
+                        <div class="card bg-dark border-info h-100">
+                            <div class="card-body text-center">
+                                <div class="mb-3">
+                                    {% if faucet.status == 'online' %}
+                                        <i class="fas fa-circle text-success me-2"></i>
+                                    {% elif faucet.status == 'offline' %}
+                                        <i class="fas fa-circle text-danger me-2"></i>
+                                    {% else %}
+                                        <i class="fas fa-circle text-warning me-2"></i>
+                                    {% endif %}
+                                    <span class="text-muted">{{ faucet.status|title }}</span>
+                                </div>
+                                
+                                <h6 class="text-info">{{ faucet.name }}</h6>
+                                <p class="small text-muted mb-3">{{ faucet.description }}</p>
+                                
+                                <div class="mb-3">
+                                    <span class="badge bg-success">{{ "%.3f"|format(faucet.amount) }} BTC</span>
+                                    <span class="text-muted small">(~{{ faucet.delay }}s)</span>
+                                </div>
+                                
+                                {% if faucet.requires_captcha %}
+                                    <div class="mb-3">
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fas fa-shield-alt me-1"></i>Captcha requis
+                                        </span>
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="d-grid gap-2">
+                                    <a href="{{ faucet.url }}" 
+                                       target="_blank" 
+                                       class="btn btn-outline-info btn-sm text-info faucet-link">
+                                        <i class="fas fa-external-link-alt me-2"></i>Accéder
+                                    </a>
+                                    <button class="btn btn-outline-success btn-sm" 
+                                            onclick="requestFunds('{{ faucet.name }}')">
+                                        <i class="fas fa-download me-2"></i>Demander des fonds
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Vérification de solde -->
+        <div class="card bg-dark border-warning mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">
+                    <i class="fas fa-balance-scale me-2"></i>Vérifier votre solde
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="addressInput" class="form-label">
+                                <i class="fas fa-map-marker-alt me-2"></i>Adresse testnet
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="addressInput" 
+                                   placeholder="Ex: mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn">
+                            <div class="form-text text-muted">
+                                Entrez votre adresse testnet pour vérifier le solde
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-warning" onclick="checkBalance()">
+                                <i class="fas fa-search me-2"></i>Vérifier le solde
+                            </button>
+                            <button class="btn btn-outline-info" onclick="generateAddress()">
+                                <i class="fas fa-plus me-2"></i>Générer une nouvelle adresse
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div id="balanceResult" style="display: none;">
+                            <div class="text-center mb-3">
+                                <div class="display-6 text-success" id="balanceAmount">0.000</div>
+                                <p class="text-muted">BTC de test</p>
+                            </div>
+                            
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="text-info">
+                                        <i class="fas fa-arrow-down fa-2x"></i>
+                                        <div class="small">Reçus</div>
+                                        <div id="totalReceived">0.000</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="text-warning">
+                                        <i class="fas fa-arrow-up fa-2x"></i>
+                                        <div class="small">Envoyés</div>
+                                        <div id="totalSent">0.000</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="text-primary">
+                                        <i class="fas fa-exchange-alt fa-2x"></i>
+                                        <div class="small">Transactions</div>
+                                        <div id="txCount">0</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="balanceError" style="display: none;">
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <span id="errorMessage">Erreur lors de la vérification</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Résolution de problèmes -->
+        <div class="card bg-dark border-danger">
+            <div class="card-header bg-danger">
+                <h4 class="mb-0">
+                    <i class="fas fa-tools me-2"></i>Résolution de problèmes
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="accordion" id="troubleshootingAccordion">
+                    {% for problem in troubleshooting.problems %}
+                    <div class="accordion-item bg-dark">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed bg-dark text-light" 
+                                    type="button" 
+                                    data-bs-toggle="collapse" 
+                                    data-bs-target="#collapse{{ loop.index }}">
+                                <i class="fas fa-question-circle me-2"></i>{{ problem.problem }}
+                            </button>
+                        </h2>
+                        <div id="collapse{{ loop.index }}" 
+                             class="accordion-collapse collapse" 
+                             data-bs-parent="#troubleshootingAccordion">
+                            <div class="accordion-body">
+                                <ul class="list-unstyled">
+                                    {% for solution in problem.solutions %}
+                                    <li><i class="fas fa-check text-success me-2"></i>{{ solution }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour demander des fonds -->
+<div class="modal fade" id="requestFundsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-download me-2"></i>Demander des fonds
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="fundsAddress" class="form-label">Adresse testnet</label>
+                    <input type="text" class="form-control" id="fundsAddress" placeholder="Votre adresse testnet">
+                    <div class="form-text text-muted">
+                        L'adresse doit commencer par m, n, 2 ou tb1
+                    </div>
+                </div>
+                
+                <div id="fundsResult" style="display: none;">
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span id="fundsMessage">Demande envoyée avec succès</span>
+                    </div>
+                </div>
+                
+                <div id="fundsError" style="display: none;">
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <span id="fundsErrorMessage">Erreur lors de la demande</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                <button type="button" class="btn btn-primary" onclick="submitFundsRequest()">
+                    <i class="fas fa-paper-plane me-2"></i>Envoyer la demande
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentFaucet = '';
+
+function requestFunds(faucetName) {
+    currentFaucet = faucetName;
+    const modal = new bootstrap.Modal(document.getElementById('requestFundsModal'));
+    modal.show();
+}
+
+async function submitFundsRequest() {
+    const address = document.getElementById('fundsAddress').value;
+    if (!address) {
+        showFundsError('Veuillez entrer une adresse testnet');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/faucet/request', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                address: address,
+                faucet: currentFaucet
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showFundsSuccess(data.message);
+        } else {
+            showFundsError(data.message);
+        }
+    } catch (error) {
+        showFundsError('Erreur de connexion');
+    }
+}
+
+function showFundsSuccess(message) {
+    document.getElementById('fundsResult').style.display = 'block';
+    document.getElementById('fundsError').style.display = 'none';
+    document.getElementById('fundsMessage').textContent = message;
+}
+
+function showFundsError(message) {
+    document.getElementById('fundsResult').style.display = 'none';
+    document.getElementById('fundsError').style.display = 'block';
+    document.getElementById('fundsErrorMessage').textContent = message;
+}
+
+async function checkBalance() {
+    const address = document.getElementById('addressInput').value;
+    if (!address) {
+        showBalanceError('Veuillez entrer une adresse testnet');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/faucet/balance/${address}`);
+        const data = await response.json();
+        
+        if (data.success) {
+            showBalanceResult(data);
+        } else {
+            showBalanceError(data.message);
+        }
+    } catch (error) {
+        showBalanceError('Erreur de connexion');
+    }
+}
+
+function showBalanceResult(data) {
+    document.getElementById('balanceResult').style.display = 'block';
+    document.getElementById('balanceError').style.display = 'none';
+    
+    document.getElementById('balanceAmount').textContent = data.balance.toFixed(6);
+    document.getElementById('totalReceived').textContent = data.total_received.toFixed(6);
+    document.getElementById('totalSent').textContent = data.total_sent.toFixed(6);
+    document.getElementById('txCount').textContent = data.tx_count;
+}
+
+function showBalanceError(message) {
+    document.getElementById('balanceResult').style.display = 'none';
+    document.getElementById('balanceError').style.display = 'block';
+    document.getElementById('errorMessage').textContent = message;
+}
+
+async function generateAddress() {
+    try {
+        const response = await fetch('/api/wallet/generate-address');
+        const data = await response.json();
+        
+        if (data.success) {
+            document.getElementById('addressInput').value = data.address;
+            CryptoShield.showNotification('Nouvelle adresse générée !', 'success');
+        } else {
+            CryptoShield.showNotification('Erreur lors de la génération', 'error');
+        }
+    } catch (error) {
+        CryptoShield.showNotification('Erreur de connexion', 'error');
+    }
+}
+
+// Auto-remplir l'adresse si disponible
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const address = urlParams.get('address');
+    if (address) {
+        document.getElementById('addressInput').value = address;
+    }
+});
+</script>
+{% endblock %}

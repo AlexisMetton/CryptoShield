@@ -1,0 +1,8 @@
+flask==2.3.3
+flask-socketio==5.3.6
+python-socketio==5.9.0
+requests==2.31.0
+python-dotenv==1.0.0
+cryptography==41.0.7
+base58==2.1.1
+ecdsa==0.18.0

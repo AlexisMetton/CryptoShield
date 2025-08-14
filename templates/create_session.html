@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Nouvelle session CoinJoin - CryptoShield{% endblock %}
+
+{% block content %}
+<div class="hero-section mb-5">
+    <h2 class="text-primary">
+        <i class="fas fa-random me-2"></i>Simuler une session CoinJoin
+    </h2>
+    <p class="text-muted">Simulez une session CoinJoin avec différents paramètres</p>
+</div>
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card bg-dark border-primary">
+            <div class="card-header bg-primary">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus me-2"></i>Créer une nouvelle session CoinJoin
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" onsubmit="return CryptoShield.validateCoinJoinForm()">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="amount" class="form-label">
+                                    <i class="fas fa-coins me-2"></i>Montant (BTC)
+                                </label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="amount" 
+                                       name="amount" 
+                                       step="0.0001" 
+                                       min="0.001" 
+                                       max="1.0" 
+                                       value="0.01" 
+                                       required>
+                                <div class="form-text text-muted">
+                                    Montant entre 0.001 et 1.0 BTC
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="num_participants" class="form-label">
+                                    <i class="fas fa-users me-2"></i>Nombre de participants
+                                </label>
+                                <select class="form-control" id="num_participants" name="num_participants" required>
+                                    <option value="3">3 participants</option>
+                                    <option value="4">4 participants</option>
+                                    <option value="5" selected>5 participants</option>
+                                    <option value="6">6 participants</option>
+                                    <option value="7">7 participants</option>
+                                    <option value="8">8 participants</option>
+                                    <option value="9">9 participants</option>
+                                    <option value="10">10 participants</option>
+                                </select>
+                                <div class="form-text text-muted">
+                                    Plus de participants = meilleur anonymat
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">
+                            <i class="fas fa-comment me-2"></i>Description (optionnel)
+                        </label>
+                        <textarea class="form-control" 
+                                  id="description" 
+                                  name="description" 
+                                  rows="3" 
+                                  placeholder="Description de votre session CoinJoin..."></textarea>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-times me-2"></i>Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Créer la session
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Informations sur CoinJoin -->
+        <div class="card bg-dark border-info mt-4">
+            <div class="card-header bg-info">
+                <h5 class="mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>Comment fonctionne CoinJoin?
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-info">Processus CoinJoin</h6>
+                        <ol class="small">
+                            <li>Création de la session avec un montant spécifique</li>
+                            <li>Attente que d'autres participants rejoignent</li>
+                            <li>Combinaison des transactions en une seule</li>
+                            <li>Exécution de la transaction mixte</li>
+                            <li>Distribution des fonds aux participants</li>
+                        </ol>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success">Avantages</h6>
+                        <ul class="small">
+                            <li>Amélioration de la confidentialité</li>
+                            <li>Brouillage des pistes de transaction</li>
+                            <li>Réduction de la traçabilité</li>
+                            <li>Protection contre l'analyse de chaîne</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Mise à jour dynamique des informations d'anonymat
+document.getElementById('num_participants').addEventListener('change', function() {
+    const participants = parseInt(this.value);
+    const infoAlert = document.querySelector('.alert-info');
+    
+    if (infoAlert) {
+        infoAlert.innerHTML = `
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Information:</strong> 
+            Une session CoinJoin avec ${participants} participants aura un ensemble d'anonymat de ${participants}, 
+            ce qui signifie qu'il y a 1 chance sur ${participants} de deviner correctement l'origine d'une transaction.
+        `;
+    }
+});
+
+// Validation en temps réel
+document.getElementById('amount').addEventListener('input', function() {
+    const value = parseFloat(this.value);
+    const feedback = this.parentNode.querySelector('.form-text');
+    
+    if (value < 0.001) {
+        feedback.textContent = 'Montant trop faible (minimum 0.001 BTC)';
+        feedback.className = 'form-text text-danger';
+    } else if (value > 1.0) {
+        feedback.textContent = 'Montant trop élevé (maximum 1.0 BTC)';
+        feedback.className = 'form-text text-danger';
+    } else {
+        feedback.textContent = 'Montant entre 0.001 et 1.0 BTC';
+        feedback.className = 'form-text text-muted';
+    }
+});
+</script>
+{% endblock %}

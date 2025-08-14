@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Testnet Bitcoin - CryptoShield{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="hero-section mb-5">
+            <h2 class="text-primary text-center mb-4">
+                <i class="fas fa-network-wired me-3"></i>Testnet Bitcoin
+            </h2>
+            <p class="lead text-center">
+                Apprenez à utiliser le réseau de test Bitcoin pour tester CoinJoin en toute sécurité
+            </p>
+        </div>
+
+        <!-- Qu'est-ce que le testnet -->
+        <div class="card bg-dark border-primary mb-4">
+            <div class="card-header bg-primary">
+                <h4 class="mb-0">
+                    <i class="fas fa-question-circle me-2"></i>Qu'est-ce que le testnet Bitcoin?
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary">Réseau de test</h6>
+                        <p>
+                            Le testnet Bitcoin est une version de test du réseau Bitcoin principal. 
+                            Il permet aux développeurs et utilisateurs de tester des fonctionnalités 
+                            sans risquer de perdre de vrais bitcoins.
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success">Avantages</h6>
+                        <ul>
+                            <li>Pas de risque financier</li>
+                            <li>Transactions gratuites</li>
+                            <li>Environnement de test sécurisé</li>
+                            <li>Identique au réseau principal</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Faucets -->
+        <div class="card bg-dark border-success mb-4">
+            <div class="card-header bg-success">
+                <h4 class="mb-0">
+                    <i class="fas fa-faucet me-2"></i>Obtenir des fonds de test
+                </h4>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">
+                    Pour tester CoinJoin, vous avez besoin de bitcoins de test. 
+                    Utilisez ces faucets pour obtenir des fonds gratuitement :
+                </p>
+                
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card bg-dark border-info h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-tint fa-2x text-info mb-3"></i>
+                                <h6>Mempool Faucet</h6>
+                                <p class="small">Faucet rapide et fiable</p>
+                                <a href="https://testnet-faucet.mempool.co/" 
+                                   target="_blank" 
+                                   class="btn btn-outline-info btn-sm">
+                                    <i class="fas fa-external-link-alt me-2"></i>Accéder
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card bg-dark border-warning h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-coins fa-2x text-warning mb-3"></i>
+                                <h6>CoinFaucet</h6>
+                                <p class="small">Interface simple</p>
+                                <a href="https://coinfaucet.eu/en/btc-testnet/" 
+                                   target="_blank" 
+                                   class="btn btn-outline-warning btn-sm">
+                                    <i class="fas fa-external-link-alt me-2"></i>Accéder
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card bg-dark border-primary h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-hand-holding-usd fa-2x text-primary mb-3"></i>
+                                <h6>Testnet.help</h6>
+                                <p class="small">Ressources complètes</p>
+                                <a href="https://testnet.help/" 
+                                   target="_blank" 
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-external-link-alt me-2"></i>Accéder
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Différences avec le mainnet -->
+        <div class="card bg-dark border-warning mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">
+                    <i class="fas fa-exchange-alt me-2"></i>Différences avec le mainnet
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-warning">Testnet</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Fonds gratuits</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Pas de valeur réelle</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Adresses commencent par 'm', 'n', '2' ou 'tb1'</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Réseau séparé</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Pour les tests uniquement</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-danger">Mainnet (réel)</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-times text-danger me-2"></i>Vrais bitcoins</li>
+                            <li><i class="fas fa-times text-danger me-2"></i>Valeur monétaire réelle</li>
+                            <li><i class="fas fa-times text-danger me-2"></i>Adresses commencent par '1', '3' ou 'bc1'</li>
+                            <li><i class="fas fa-times text-danger me-2"></i>Réseau principal</li>
+                            <li><i class="fas fa-times text-danger me-2"></i>Transactions permanentes</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comment utiliser -->
+        <div class="card bg-dark border-info mb-4">
+            <div class="card-header bg-info">
+                <h4 class="mb-0">
+                    <i class="fas fa-play-circle me-2"></i>Comment utiliser le testnet
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-info">Étapes pour commencer</h6>
+                        <ol>
+                            <li>Générez une adresse testnet</li>
+                            <li>Obtenez des fonds depuis un faucet</li>
+                            <li>Créez une session CoinJoin</li>
+                            <li>Testez l'anonymisation</li>
+                            <li>Analysez les résultats</li>
+                        </ol>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success">Bonnes pratiques</h6>
+                        <ul>
+                            <li>Utilisez toujours le testnet pour les tests</li>
+                            <li>Ne partagez jamais vos clés privées</li>
+                            <li>Testez avec de petits montants</li>
+                            <li>Documentez vos expériences</li>
+                            <li>Partagez vos découvertes</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Explorateurs -->
+        <div class="card bg-dark border-secondary">
+            <div class="card-header bg-secondary">
+                <h4 class="mb-0">
+                    <i class="fas fa-search me-2"></i>Explorateurs de blocs testnet
+                </h4>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">
+                    Visualisez vos transactions testnet avec ces explorateurs :
+                </p>
+                
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a href="https://testnet.blockchain.info/" 
+                           target="_blank" 
+                           class="btn btn-outline-light w-100">
+                            <i class="fas fa-cube me-2"></i>Blockchain.info
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="https://live.blockcypher.com/btc-testnet/" 
+                           target="_blank" 
+                           class="btn btn-outline-light w-100">
+                            <i class="fas fa-chart-line me-2"></i>BlockCypher
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="https://testnet.smartbit.com.au/" 
+                           target="_blank" 
+                           class="btn btn-outline-light w-100">
+                            <i class="fas fa-eye me-2"></i>Smartbit
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord - CryptoShield{% endblock %}
+
+{% block content %}
+<div class="hero-section mb-5">
+    <h2 class="text-primary">
+        <i class="fas fa-chart-line me-2"></i>Tableau de bord
+    </h2>
+    <p class="text-muted">Vue d'ensemble de vos sessions CoinJoin et métriques d'anonymat</p>
+</div>
+
+<!-- Statistiques principales -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-dark border-primary text-center">
+            <div class="card-body">
+                <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                <h4 class="text-primary">{{ stats.total_sessions or 0 }}</h4>
+                <p class="card-text">Sessions totales</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-dark border-success text-center">
+            <div class="card-body">
+                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                <h4 class="text-success">{{ stats.completed_sessions or 0 }}</h4>
+                <p class="card-text">Sessions terminées</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-dark border-info text-center">
+            <div class="card-body">
+                <i class="fas fa-user-friends fa-2x text-info mb-2"></i>
+                <h4 class="text-info">{{ "%.1f"|format(stats.average_anonymity_set or 0) }}</h4>
+                <p class="card-text">Anonymat moyen</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-dark border-warning text-center">
+            <div class="card-body">
+                <i class="fas fa-percentage fa-2x text-warning mb-2"></i>
+                <h4 class="text-warning">{{ "%.1f"|format((stats.success_rate or 0) * 100) }}%</h4>
+                <p class="card-text">Taux de succès</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions rapides -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-dark border-secondary">
+            <div class="card-header bg-secondary">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>Actions rapides
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a href="{{ url_for('create_session') }}" class="btn btn-primary w-100">
+                            <i class="fas fa-plus me-2"></i>Nouvelle session
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <button id="simulateBtn" class="btn btn-success w-100">
+                            <i class="fas fa-play me-2"></i>Simuler 5 sessions
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button id="refreshBtn" class="btn btn-info w-100">
+                            <i class="fas fa-sync-alt me-2"></i>Actualiser
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Graphiques -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card bg-dark border-primary">
+            <div class="card-header bg-primary">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Répartition des sessions
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="sessionsChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card bg-dark border-success">
+            <div class="card-header bg-success">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Niveaux d'anonymat
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="anonymityChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sessions récentes -->
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-dark border-info">
+            <div class="card-header bg-info">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Sessions récentes
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if sessions %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID Session</th>
+                                    <th>Participants</th>
+                                    <th>Montant</th>
+                                    <th>Statut</th>
+                                    <th>Anonymat</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in sessions %}
+                                <tr>
+                                    <td>
+                                        <code class="text-info">{{ session.session_id[:12] }}...</code>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ session.participants|length }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="text-success">{{ "%.4f"|format(session.amounts[0]) }} BTC</span>
+                                    </td>
+                                    <td>
+                                        {% if session.status == 'completed' %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check me-1"></i>Terminée
+                                            </span>
+                                        {% elif session.status == 'active' %}
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-play me-1"></i>Active
+                                            </span>
+                                        {% elif session.status == 'pending' %}
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-clock me-1"></i>En attente
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-times me-1"></i>Échouée
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if session.status == 'completed' %}
+                                            <span class="badge bg-info">{{ session.anonymity_set }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('session_details', session_id=session.session_id) }}" 
+                                           class="btn btn-sm btn-outline-info">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        {% if session.status == 'active' %}
+                                            <button class="btn btn-sm btn-outline-success execute-btn" 
+                                                    data-session-id="{{ session.session_id }}">
+                                                <i class="fas fa-play"></i>
+                                            </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Aucune session trouvée</p>
+                        <a href="{{ url_for('create_session') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Créer votre première session
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Données pour les graphiques
+const statsData = {{ stats|tojson }};
+const sessionsData = {{ sessions|tojson }};
+
+// Graphique des sessions
+const sessionsCtx = document.getElementById('sessionsChart').getContext('2d');
+const sessionsChart = new Chart(sessionsCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Terminées', 'En cours', 'En attente', 'Échouées'],
+        datasets: [{
+            data: [
+                statsData.completed_sessions || 0,
+                sessionsData.filter(s => s.status === 'active').length,
+                sessionsData.filter(s => s.status === 'pending').length,
+                statsData.failed_sessions || 0
+            ],
+            backgroundColor: [
+                '#28a745',
+                '#ffc107',
+                '#17a2b8',
+                '#dc3545'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                labels: {
+                    color: '#ffffff'
+                }
+            }
+        }
+    }
+});
+
+// Graphique de l'anonymat
+const anonymityCtx = document.getElementById('anonymityChart').getContext('2d');
+const completedSessions = sessionsData.filter(s => s.status === 'completed');
+const anonymityLevels = {
+    'Faible': completedSessions.filter(s => s.anonymity_set < 3).length,
+    'Moyen': completedSessions.filter(s => s.anonymity_set >= 3 && s.anonymity_set < 5).length,
+    'Élevé': completedSessions.filter(s => s.anonymity_set >= 5).length
+};
+
+const anonymityChart = new Chart(anonymityCtx, {
+    type: 'bar',
+    data: {
+        labels: Object.keys(anonymityLevels),
+        datasets: [{
+            label: 'Nombre de sessions',
+            data: Object.values(anonymityLevels),
+            backgroundColor: ['#dc3545', '#ffc107', '#28a745']
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    color: '#ffffff'
+                }
+            },
+            x: {
+                ticks: {
+                    color: '#ffffff'
+                }
+            }
+        },
+        plugins: {
+            legend: {
+                labels: {
+                    color: '#ffffff'
+                }
+            }
+        }
+    }
+});
+
+// Actions
+document.getElementById('simulateBtn').addEventListener('click', async function() {
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Simulation en cours...';
+    
+    try {
+        const response = await fetch('/api/simulate?num_sessions=5');
+        const data = await response.json();
+        
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Erreur lors de la simulation: ' + data.error);
+        }
+    } catch (error) {
+        alert('Erreur de connexion');
+    } finally {
+        this.disabled = false;
+        this.innerHTML = '<i class="fas fa-play me-2"></i>Simuler 5 sessions';
+    }
+});
+
+document.getElementById('refreshBtn').addEventListener('click', function() {
+    location.reload();
+});
+
+// Exécuter les sessions
+document.querySelectorAll('.execute-btn').forEach(btn => {
+    btn.addEventListener('click', async function() {
+        const sessionId = this.dataset.sessionId;
+        this.disabled = true;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        
+        try {
+            const response = await fetch(`/api/session/${sessionId}/execute`, {
+                method: 'POST'
+            });
+            const data = await response.json();
+            
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Erreur: ' + data.error);
+            }
+        } catch (error) {
+            alert('Erreur de connexion');
+        }
+    });
+});
+</script>
+{% endblock %}
