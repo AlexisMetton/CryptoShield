@@ -239,33 +239,7 @@ function validateCoinJoinForm() {
     return true;
 }
 
-// Fonction pour simuler une session CoinJoin
-async function simulateCoinJoinSession() {
-    const simulateBtn = document.getElementById('simulateBtn');
-    if (simulateBtn) {
-        simulateBtn.disabled = true;
-        simulateBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Simulation en cours...';
-        
-        try {
-            const response = await fetch('/api/simulate?num_sessions=5');
-            const data = await response.json();
-            
-            if (data.success) {
-                showNotification(data.message, 'success');
-                setTimeout(() => {
-                    location.reload();
-                }, 1000);
-            } else {
-                showNotification('Erreur lors de la simulation: ' + data.error, 'error');
-            }
-        } catch (error) {
-            showNotification('Erreur de connexion', 'error');
-        } finally {
-            simulateBtn.disabled = false;
-            simulateBtn.innerHTML = '<i class="fas fa-play me-2"></i>Simuler 5 sessions';
-        }
-    }
-}
+
 
 // Fonction pour exécuter une session
 async function executeSession(sessionId) {
@@ -297,7 +271,6 @@ async function executeSession(sessionId) {
 // Export des fonctions pour utilisation globale
 window.CryptoShield = {
     showNotification,
-    simulateCoinJoinSession,
     executeSession,
     validateCoinJoinForm,
     copyToClipboard

@@ -1,0 +1,102 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-py"
+  interface = "sync"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model CoinJoinSession {
+  id              String   @id @default(cuid())
+  sessionId       String   @unique
+  status          SessionStatus @default(PENDING)
+  amount          Float
+  numParticipants Int
+  createdAt       DateTime @default(now())
+  completedAt     DateTime?
+  transactionHash String?
+  
+  participants    Participant[]
+  transactions    Transaction[]
+  
+  @@map("coinjoin_sessions")
+}
+
+model Participant {
+  id        String   @id @default(cuid())
+  address   String
+  amount    Float
+  sessionId String
+  session   CoinJoinSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  
+  @@unique([address, sessionId])
+  @@map("participants")
+}
+
+model Wallet {
+  id          String   @id @default(cuid())
+  address     String   @unique
+  privateKey  String   // Chiffré
+  balance     Float    @default(0)
+  isTestnet   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  transactions Transaction[]
+  
+  @@map("wallets")
+}
+
+model Transaction {
+  id          String            @id @default(cuid())
+  hash        String            @unique
+  amount      Float
+  fromAddress String
+  toAddress   String
+  status      TransactionStatus @default(PENDING)
+  confirmations Int              @default(0)
+  sessionId   String?
+  session     CoinJoinSession?  @relation(fields: [sessionId], references: [id])
+  walletId    String?
+  wallet      Wallet?           @relation(fields: [walletId], references: [id])
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  
+  @@map("transactions")
+}
+
+model FaucetRequest {
+  id        String   @id @default(cuid())
+  address   String
+  amount    Float
+  status    FaucetStatus @default(PENDING)
+  response  String?  // Réponse du faucet
+  createdAt DateTime @default(now())
+  
+  @@map("faucet_requests")
+}
+
+enum SessionStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  FAILED
+}
+
+enum TransactionStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+enum FaucetStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}

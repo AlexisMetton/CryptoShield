@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}Gérer Session - CryptoShield{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <!-- En-tête de la session -->
+        <div class="card bg-dark border-primary mb-4">
+            <div class="card-header bg-primary">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>Gérer Session CoinJoin
+                    </h4>
+                    <div>
+                        {% if session.status == 'COMPLETED' %}
+                            <span class="badge bg-success fs-6">
+                                <i class="fas fa-check me-1"></i>Terminée
+                            </span>
+                        {% elif session.status == 'ACTIVE' %}
+                            <span class="badge bg-warning fs-6">
+                                <i class="fas fa-play me-1"></i>Active
+                            </span>
+                        {% elif session.status == 'PENDING' %}
+                            <span class="badge bg-info fs-6">
+                                <i class="fas fa-clock me-1"></i>En attente
+                            </span>
+                        {% else %}
+                            <span class="badge bg-danger fs-6">
+                                <i class="fas fa-times me-1"></i>Échouée
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>ID Session:</strong> <code class="text-info">{{ session.session_id }}</code></p>
+                        <p><strong>Montant:</strong> 
+                            <span class="text-success">
+                                {% if session.amounts and session.amounts|length > 0 %}
+                                    {{ "%.4f"|format(session.amounts[0]) }} BTC
+                                {% else %}
+                                    {{ "%.4f"|format(session.amount) }} BTC
+                                {% endif %}
+                            </span>
+                        </p>
+                        <p><strong>Participants:</strong> <span class="badge bg-primary">{{ session.participants|length }}</span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Créée le:</strong> {{ session.created_at|datetime }}</p>
+                        {% if session.completed_at %}
+                            <p><strong>Terminée le:</strong> {{ session.completed_at|datetime }}</p>
+                        {% endif %}
+                        {% if session.transaction_hash %}
+                            <p><strong>Transaction:</strong> <code class="tx-hash">{{ session.transaction_hash }}</code></p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ajouter un participant -->
+        {% if session.status == 'PENDING' or session.status == 'ACTIVE' %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card bg-dark border-success">
+                    <div class="card-header bg-success">
+                        <h5 class="mb-0">
+                            <i class="fas fa-user-plus me-2"></i>Ajouter un participant
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="joinSessionForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="participantAddress" class="form-label">Adresse Bitcoin</label>
+                                        <input type="text" class="form-control" id="participantAddress" 
+                                               placeholder="Ex: mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn" required>
+                                        <div class="form-text">Adresse Bitcoin testnet du participant</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="participantAmount" class="form-label">Montant (BTC)</label>
+                                        <input type="number" class="form-control" id="participantAmount" 
+                                               value="{{ "%.4f"|format(session.amount) }}" step="0.0001" min="0.001" max="1.0" required>
+                                        <div class="form-text">Montant à anonymiser (doit correspondre au montant de la session)</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-user-plus me-2"></i>Ajouter le participant
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Participants actuels -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card bg-dark border-info">
+                    <div class="card-header bg-info">
+                        <h5 class="mb-0">
+                            <i class="fas fa-users me-2"></i>Participants actuels ({{ session.participants|length }})
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if session.participants %}
+                        <div class="table-responsive">
+                            <table class="table table-dark table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Adresse</th>
+                                        <th>Montant</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for i, participant in enumerate(session.participants) %}
+                                    <tr>
+                                        <td>{{ i + 1 }}</td>
+                                        <td><code class="text-info">{{ participant }}</code></td>
+                                        <td>
+                                            <span class="text-success">
+                                                {% if session.amounts and session.amounts|length > i %}
+                                                    {{ "%.4f"|format(session.amounts[i]) }} BTC
+                                                {% else %}
+                                                    {{ "%.4f"|format(session.amount) }} BTC
+                                                {% endif %}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-info" onclick="copyAddress('{{ participant }}')">
+                                                <i class="fas fa-copy"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Aucun participant pour le moment</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card bg-dark border-warning">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="fas fa-play me-2"></i>Actions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Retour au tableau de bord
+                            </a>
+                            
+                            <a href="{{ url_for('session_details', session_id=session.session_id) }}" class="btn btn-success">
+                                <i class="fas fa-eye me-2"></i>Voir les détails
+                            </a>
+                            
+                            {% if session.status == 'ACTIVE' %}
+                                <button class="btn btn-success" onclick="executeSession('{{ session.session_id }}')">
+                                    <i class="fas fa-play me-2"></i>Exécuter la session
+                                </button>
+                            {% endif %}
+                            
+                            {% if session.status == 'PENDING' and session.participants|length >= 3 %}
+                                <button class="btn btn-warning" onclick="activateSession('{{ session.session_id }}')">
+                                    <i class="fas fa-toggle-on me-2"></i>Activer la session
+                                </button>
+                            {% endif %}
+                            
+                            <button class="btn btn-info" onclick="copySessionId('{{ session.session_id }}')">
+                                <i class="fas fa-copy me-2"></i>Copier l'ID
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Gérer l'ajout d'un participant
+document.getElementById('joinSessionForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const address = document.getElementById('participantAddress').value;
+    const amount = parseFloat(document.getElementById('participantAmount').value);
+    
+    if (!address || !amount) {
+        alert('Veuillez remplir tous les champs');
+        return;
+    }
+    
+    // Appeler l'API pour rejoindre la session
+    fetch(`/api/session/{{ session.session_id }}/join`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            address: address,
+            amount: amount
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Participant ajouté avec succès!');
+            location.reload(); // Recharger la page pour voir les changements
+        } else {
+            alert('Erreur: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        alert('Erreur lors de l\'ajout du participant');
+    });
+});
+
+function executeSession(sessionId) {
+    if (confirm('Êtes-vous sûr de vouloir exécuter cette session CoinJoin ?')) {
+        fetch(`/api/session/${sessionId}/execute`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Session exécutée avec succès! Hash: ' + data.transaction_hash);
+                location.reload();
+            } else {
+                alert('Erreur: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Erreur lors de l\'exécution');
+        });
+    }
+}
+
+function activateSession(sessionId) {
+    if (confirm('Activer cette session CoinJoin ?')) {
+        // Ici on pourrait ajouter une API pour activer la session
+        alert('Fonctionnalité à implémenter');
+    }
+}
+
+function copyAddress(address) {
+    navigator.clipboard.writeText(address).then(() => {
+        alert('Adresse copiée dans le presse-papiers');
+    });
+}
+
+function copySessionId(sessionId) {
+    navigator.clipboard.writeText(sessionId).then(() => {
+        alert('ID de session copié dans le presse-papiers');
+    });
+}
+
+// Animation d'apparition
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

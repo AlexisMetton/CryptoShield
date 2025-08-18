@@ -69,11 +69,7 @@
                             <i class="fas fa-plus me-2"></i>Nouvelle session
                         </a>
                     </div>
-                    <div class="col-md-4">
-                        <button id="simulateBtn" class="btn btn-success w-100">
-                            <i class="fas fa-play me-2"></i>Simuler 5 sessions
-                        </button>
-                    </div>
+
                     <div class="col-md-4">
                         <button id="refreshBtn" class="btn btn-info w-100">
                             <i class="fas fa-sync-alt me-2"></i>Actualiser
@@ -147,18 +143,24 @@
                                         <span class="badge bg-primary">{{ session.participants|length }}</span>
                                     </td>
                                     <td>
-                                        <span class="text-success">{{ "%.4f"|format(session.amounts[0]) }} BTC</span>
+                                        <span class="text-success">
+                                            {% if session.amounts and session.amounts|length > 0 %}
+                                                {{ "%.4f"|format(session.amounts[0]) }} BTC
+                                            {% else %}
+                                                {{ "%.4f"|format(session.amount) }} BTC
+                                            {% endif %}
+                                        </span>
                                     </td>
                                     <td>
-                                        {% if session.status == 'completed' %}
+                                        {% if session.status == 'COMPLETED' %}
                                             <span class="badge bg-success">
                                                 <i class="fas fa-check me-1"></i>Terminée
                                             </span>
-                                        {% elif session.status == 'active' %}
+                                        {% elif session.status == 'ACTIVE' %}
                                             <span class="badge bg-warning">
                                                 <i class="fas fa-play me-1"></i>Active
                                             </span>
-                                        {% elif session.status == 'pending' %}
+                                        {% elif session.status == 'PENDING' %}
                                             <span class="badge bg-info">
                                                 <i class="fas fa-clock me-1"></i>En attente
                                             </span>
@@ -169,7 +171,7 @@
                                         {% endif %}
                                     </td>
                                     <td>
-                                        {% if session.status == 'completed' %}
+                                        {% if session.status == 'COMPLETED' %}
                                             <span class="badge bg-info">{{ session.anonymity_set }}</span>
                                         {% else %}
                                             <span class="text-muted">-</span>
@@ -177,12 +179,16 @@
                                     </td>
                                     <td>
                                         <a href="{{ url_for('session_details', session_id=session.session_id) }}" 
-                                           class="btn btn-sm btn-outline-info">
+                                           class="btn btn-sm btn-outline-info" title="Voir les détails">
                                             <i class="fas fa-eye"></i>
                                         </a>
-                                        {% if session.status == 'active' %}
+                                        <a href="{{ url_for('manage_session', session_id=session.session_id) }}" 
+                                           class="btn btn-sm btn-outline-warning" title="Gérer la session">
+                                            <i class="fas fa-cogs"></i>
+                                        </a>
+                                        {% if session.status == 'ACTIVE' %}
                                             <button class="btn btn-sm btn-outline-success execute-btn" 
-                                                    data-session-id="{{ session.session_id }}">
+                                                    data-session-id="{{ session.session_id }}" title="Exécuter">
                                                 <i class="fas fa-play"></i>
                                             </button>
                                         {% endif %}
@@ -222,8 +228,8 @@ const sessionsChart = new Chart(sessionsCtx, {
         datasets: [{
             data: [
                 statsData.completed_sessions || 0,
-                sessionsData.filter(s => s.status === 'active').length,
-                sessionsData.filter(s => s.status === 'pending').length,
+                sessionsData.filter(s => s.status === 'ACTIVE').length,
+                sessionsData.filter(s => s.status === 'PENDING').length,
                 statsData.failed_sessions || 0
             ],
             backgroundColor: [
@@ -248,7 +254,7 @@ const sessionsChart = new Chart(sessionsCtx, {
 
 // Graphique de l'anonymat
 const anonymityCtx = document.getElementById('anonymityChart').getContext('2d');
-const completedSessions = sessionsData.filter(s => s.status === 'completed');
+const completedSessions = sessionsData.filter(s => s.status === 'COMPLETED');
 const anonymityLevels = {
     'Faible': completedSessions.filter(s => s.anonymity_set < 3).length,
     'Moyen': completedSessions.filter(s => s.anonymity_set >= 3 && s.anonymity_set < 5).length,
@@ -290,27 +296,7 @@ const anonymityChart = new Chart(anonymityCtx, {
     }
 });
 
-// Actions
-document.getElementById('simulateBtn').addEventListener('click', async function() {
-    this.disabled = true;
-    this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Simulation en cours...';
-    
-    try {
-        const response = await fetch('/api/simulate?num_sessions=5');
-        const data = await response.json();
-        
-        if (data.success) {
-            location.reload();
-        } else {
-            alert('Erreur lors de la simulation: ' + data.error);
-        }
-    } catch (error) {
-        alert('Erreur de connexion');
-    } finally {
-        this.disabled = false;
-        this.innerHTML = '<i class="fas fa-play me-2"></i>Simuler 5 sessions';
-    }
-});
+
 
 document.getElementById('refreshBtn').addEventListener('click', function() {
     location.reload();

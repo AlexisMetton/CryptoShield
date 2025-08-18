@@ -99,10 +99,6 @@
                                        class="btn btn-outline-info btn-sm text-info faucet-link">
                                         <i class="fas fa-external-link-alt me-2"></i>Accéder
                                     </a>
-                                    <button class="btn btn-outline-success btn-sm" 
-                                            onclick="requestFunds('{{ faucet.name }}')">
-                                        <i class="fas fa-download me-2"></i>Demander des fonds
-                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -187,7 +183,7 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Résolution de problèmes -->
         <div class="card bg-dark border-danger">
             <div class="card-header bg-danger">
@@ -225,60 +221,10 @@
         </div>
     </div>
 </div>
-
-<!-- Modal pour demander des fonds -->
-<div class="modal fade" id="requestFundsModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content bg-dark">
-            <div class="modal-header">
-                <h5 class="modal-title">
-                    <i class="fas fa-download me-2"></i>Demander des fonds
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <div class="mb-3">
-                    <label for="fundsAddress" class="form-label">Adresse testnet</label>
-                    <input type="text" class="form-control" id="fundsAddress" placeholder="Votre adresse testnet">
-                    <div class="form-text text-muted">
-                        L'adresse doit commencer par m, n, 2 ou tb1
-                    </div>
-                </div>
-                
-                <div id="fundsResult" style="display: none;">
-                    <div class="alert alert-success">
-                        <i class="fas fa-check-circle me-2"></i>
-                        <span id="fundsMessage">Demande envoyée avec succès</span>
-                    </div>
-                </div>
-                
-                <div id="fundsError" style="display: none;">
-                    <div class="alert alert-danger">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        <span id="fundsErrorMessage">Erreur lors de la demande</span>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
-                <button type="button" class="btn btn-primary" onclick="submitFundsRequest()">
-                    <i class="fas fa-paper-plane me-2"></i>Envoyer la demande
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-let currentFaucet = '';
-
-function requestFunds(faucetName) {
-    currentFaucet = faucetName;
-    const modal = new bootstrap.Modal(document.getElementById('requestFundsModal'));
-    modal.show();
-}
 
 async function submitFundsRequest() {
     const address = document.getElementById('fundsAddress').value;

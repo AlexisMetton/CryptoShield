@@ -13,15 +13,15 @@
                         <i class="fas fa-users me-2"></i>Session CoinJoin
                     </h4>
                     <div>
-                        {% if session.status == 'completed' %}
+                        {% if session.status == 'COMPLETED' %}
                             <span class="badge bg-success fs-6">
                                 <i class="fas fa-check me-1"></i>Terminée
                             </span>
-                        {% elif session.status == 'active' %}
+                        {% elif session.status == 'ACTIVE' %}
                             <span class="badge bg-warning fs-6">
                                 <i class="fas fa-play me-1"></i>Active
                             </span>
-                        {% elif session.status == 'pending' %}
+                        {% elif session.status == 'PENDING' %}
                             <span class="badge bg-info fs-6">
                                 <i class="fas fa-clock me-1"></i>En attente
                             </span>
@@ -37,7 +37,15 @@
                 <div class="row">
                     <div class="col-md-6">
                         <p><strong>ID Session:</strong> <code class="text-info">{{ session.session_id }}</code></p>
-                        <p><strong>Montant:</strong> <span class="text-success">{{ "%.4f"|format(session.amounts[0]) }} BTC</span></p>
+                        <p><strong>Montant:</strong> 
+                            <span class="text-success">
+                                {% if session.amounts and session.amounts|length > 0 %}
+                                    {{ "%.4f"|format(session.amounts[0]) }} BTC
+                                {% else %}
+                                    {{ "%.4f"|format(session.amount) }} BTC
+                                {% endif %}
+                            </span>
+                        </p>
                         <p><strong>Participants:</strong> <span class="badge bg-primary">{{ session.participants|length }}</span></p>
                     </div>
                     <div class="col-md-6">
@@ -68,13 +76,13 @@
                                 <i class="fas fa-arrow-left me-2"></i>Retour au tableau de bord
                             </a>
                             
-                            {% if session.status == 'active' %}
+                            {% if session.status == 'ACTIVE' %}
                                 <button class="btn btn-success" onclick="executeSession('{{ session.session_id }}')">
                                     <i class="fas fa-play me-2"></i>Exécuter la session
                                 </button>
                             {% endif %}
                             
-                            {% if session.status == 'completed' %}
+                            {% if session.status == 'COMPLETED' %}
                                 <button class="btn btn-info" onclick="analyzeAnonymity('{{ session.session_id }}')">
                                     <i class="fas fa-chart-line me-2"></i>Analyser l'anonymat
                                 </button>
@@ -113,7 +121,15 @@
                                     <tr>
                                         <td>{{ i + 1 }}</td>
                                         <td><code class="text-info">{{ participant[:20] }}...</code></td>
-                                        <td><span class="text-success">{{ "%.4f"|format(session.amounts[i]) }} BTC</span></td>
+                                        <td>
+                                            <span class="text-success">
+                                                {% if session.amounts and session.amounts|length > i %}
+                                                    {{ "%.4f"|format(session.amounts[i]) }} BTC
+                                                {% else %}
+                                                    {{ "%.4f"|format(session.amount) }} BTC
+                                                {% endif %}
+                                            </span>
+                                        </td>
                                     </tr>
                                     {% endfor %}
                                 </tbody>
@@ -172,7 +188,7 @@
                             <div class="text-center py-4">
                                 <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
                                 <p class="text-muted">
-                                    {% if session.status == 'completed' %}
+                                    {% if session.status == 'COMPLETED' %}
                                         Analyse d'anonymat disponible
                                     {% else %}
                                         Analyse disponible après exécution
@@ -201,14 +217,14 @@
                                 <ul class="list-unstyled">
                                     <li><strong>Status:</strong> {{ session.status|title }}</li>
                                     <li><strong>Participants:</strong> {{ session.participants|length }}</li>
-                                    <li><strong>Montant total:</strong> {{ "%.4f"|format(session.amounts|sum) }} BTC</li>
-                                    <li><strong>Anonymat:</strong> 
-                                        {% if session.status == 'completed' %}
-                                            {{ session.anonymity_set }} ({{ analysis.privacy_level if analysis else 'N/A' }})
-                                        {% else %}
-                                            N/A (session non terminée)
-                                        {% endif %}
-                                    </li>
+                                                                         <li><strong>Montant total:</strong> {{ "%.4f"|format(session.amount) }} BTC</li>
+                                     <li><strong>Anonymat:</strong> 
+                                         {% if session.status == 'COMPLETED' %}
+                                             {{ session.anonymity_set }} ({{ analysis.privacy_level if analysis else 'N/A' }})
+                                         {% else %}
+                                             N/A (session non terminée)
+                                         {% endif %}
+                                     </li>
                                 </ul>
                             </div>
                             <div class="col-md-6">

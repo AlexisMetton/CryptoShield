@@ -1,5 +1,5 @@
 """
-Module CoinJoin - Implémentation de la technique d'anonymisation Bitcoin
+Module CoinJoin - Implémentation de la technique d'anonymisation Bitcoin avec persistance Prisma
 """
 
 import hashlib
@@ -8,8 +8,10 @@ import time
 import random
 from typing import Dict, List, Optional, Tuple
 from dataclasses import dataclass
+from datetime import datetime
 from .wallet import BitcoinWallet
 from .testnet import TestnetConnection
+from .database import get_db
 
 @dataclass
 class CoinJoinSession:
@@ -23,18 +25,18 @@ class CoinJoinSession:
     transaction_hash: Optional[str] = None
 
 class CoinJoinManager:
-    """Gestionnaire de sessions CoinJoin"""
+    """Gestionnaire de sessions CoinJoin avec persistance Prisma"""
     
     def __init__(self):
-        self.sessions: Dict[str, CoinJoinSession] = {}
         self.testnet = TestnetConnection()
+        self.db = get_db()
         self.min_participants = 3
         self.max_participants = 10
         self.min_amount = 0.001
         self.max_amount = 1.0
         
     def create_session(self, amount: float, num_participants: int = None) -> str:
-        """Créer une nouvelle session CoinJoin"""
+        """Créer une nouvelle session CoinJoin avec persistance"""
         if num_participants is None:
             num_participants = random.randint(self.min_participants, self.max_participants)
             
@@ -46,20 +48,20 @@ class CoinJoinManager:
         
         session_id = self._generate_session_id()
         
-        # Simuler des participants
-        participants = [f"participant_{i}" for i in range(num_participants)]
-        amounts = [amount] * num_participants
-        
-        session = CoinJoinSession(
-            session_id=session_id,
-            participants=participants,
-            amounts=amounts,
-            status='pending',
-            created_at=time.time()
-        )
-        
-        self.sessions[session_id] = session
-        return session_id
+        try:
+            # Créer la session en base de données
+            session = self.db.coinjoinsession.create({
+                'sessionId': session_id,
+                'status': 'PENDING',
+                'amount': amount,
+                'numParticipants': num_participants
+            })
+            
+            return session_id
+            
+        except Exception as e:
+            print(f"Erreur lors de la création de session: {e}")
+            raise
     
     def _generate_session_id(self) -> str:
         """Générer un ID unique pour la session"""
@@ -69,59 +71,82 @@ class CoinJoinManager:
     
     def join_session(self, session_id: str, participant_address: str, amount: float) -> bool:
         """Rejoindre une session CoinJoin existante"""
-        if session_id not in self.sessions:
+        try:
+            # Vérifier que la session existe et est en attente
+            session = self.db.coinjoinsession.find_unique(where={'sessionId': session_id})
+            if not session or session.status != 'PENDING':
+                return False
+            
+            # Vérifier le nombre de participants
+            participants_count = self.db.participant.count(where={'sessionId': session.id})
+            if participants_count >= self.max_participants:
+                return False
+            
+            # Vérifier que le montant est compatible
+            if abs(amount - session.amount) > 0.0001:  # Tolérance de 0.0001 BTC
+                return False
+            
+            # Ajouter le participant
+            participant = self.db.participant.create({
+                'address': participant_address,
+                'amount': amount,
+                'sessionId': session.id  # Utiliser l'ID CUID de la session
+            })
+            
+            # Vérifier si on a assez de participants pour activer la session
+            new_participants_count = self.db.participant.count(where={'sessionId': session.id})
+            if new_participants_count >= self.min_participants:
+                self.db.coinjoinsession.update(
+                    where={'sessionId': session_id},
+                    data={'status': 'ACTIVE'}
+                )
+            
+            return True
+            
+        except Exception as e:
+            print(f"Erreur lors de la participation: {e}")
             return False
-            
-        session = self.sessions[session_id]
-        
-        if session.status != 'pending':
-            return False
-            
-        if len(session.participants) >= self.max_participants:
-            return False
-            
-        # Vérifier que le montant est compatible
-        if abs(amount - session.amounts[0]) > 0.0001:  # Tolérance de 0.0001 BTC
-            return False
-            
-        session.participants.append(participant_address)
-        session.amounts.append(amount)
-        
-        # Si on a assez de participants, démarrer la session
-        if len(session.participants) >= self.min_participants:
-            session.status = 'active'
-            
-        return True
     
     def execute_coinjoin(self, session_id: str) -> Optional[str]:
         """Exécuter la transaction CoinJoin"""
-        if session_id not in self.sessions:
-            return None
-            
-        session = self.sessions[session_id]
-        
-        if session.status != 'active':
-            return None
-            
         try:
+            # Vérifier que la session existe et est active
+            session = self.db.coinjoinsession.find_unique(where={'sessionId': session_id})
+            if not session or session.status != 'ACTIVE':
+                return None
+            
             # Simuler la création de la transaction CoinJoin
             tx_hash = self._simulate_coinjoin_transaction(session)
             
-            session.status = 'completed'
-            session.completed_at = time.time()
-            session.transaction_hash = tx_hash
+            # Mettre à jour la session
+            self.db.coinjoinsession.update(
+                where={'sessionId': session_id},
+                data={
+                    'status': 'COMPLETED',
+                    'completedAt': datetime.now(),
+                    'transactionHash': tx_hash
+                }
+            )
             
             return tx_hash
             
         except Exception as e:
-            session.status = 'failed'
+            # Marquer la session comme échouée
+            try:
+                self.db.coinjoinsession.update(
+                    where={'sessionId': session_id},
+                    data={'status': 'FAILED'}
+                )
+            except:
+                pass
+            
             print(f"Erreur lors de l'exécution CoinJoin: {e}")
             return None
     
-    def _simulate_coinjoin_transaction(self, session: CoinJoinSession) -> str:
+    def _simulate_coinjoin_transaction(self, session) -> str:
         """Simuler une transaction CoinJoin"""
         # Créer un hash de transaction simulé
-        data = f"{session.session_id}_{time.time()}_{random.random()}"
+        data = f"{session.sessionId}_{time.time()}_{random.random()}"
         tx_hash = hashlib.sha256(data.encode()).hexdigest()
         
         # Simuler un délai de traitement
@@ -131,25 +156,69 @@ class CoinJoinManager:
     
     def get_session_info(self, session_id: str) -> Optional[Dict]:
         """Obtenir les informations d'une session"""
-        if session_id not in self.sessions:
-            return None
+        try:
+            session = self.db.coinjoinsession.find_unique(
+                where={'sessionId': session_id},
+                include={'participants': True}
+            )
             
-        session = self.sessions[session_id]
-        
-        return {
-            'session_id': session.session_id,
-            'participants': session.participants,
-            'amounts': session.amounts,
-            'status': session.status,
-            'created_at': session.created_at,
-            'completed_at': session.completed_at,
-            'transaction_hash': session.transaction_hash,
-            'anonymity_set': len(session.participants) if session.status == 'completed' else 0
-        }
+            if not session:
+                return None
+            
+            participants = []
+            amounts = []
+            for participant in session.participants:
+                participants.append(participant.address)
+                amounts.append(participant.amount)
+            
+            return {
+                'session_id': session.sessionId,
+                'participants': participants,
+                'amounts': amounts,
+                'amount': session.amount,  # Ajouter le montant de la session
+                'status': session.status,
+                'created_at': session.createdAt.timestamp(),
+                'completed_at': session.completedAt.timestamp() if session.completedAt else None,
+                'transaction_hash': session.transactionHash,
+                'anonymity_set': len(participants) if session.status == 'COMPLETED' else 0
+            }
+            
+        except Exception as e:
+            print(f"Erreur lors de la récupération des infos de session: {e}")
+            return None
     
     def get_all_sessions(self) -> List[Dict]:
         """Obtenir toutes les sessions"""
-        return [self.get_session_info(session_id) for session_id in self.sessions.keys()]
+        try:
+            sessions = self.db.coinjoinsession.find_many(
+                include={'participants': True}
+            )
+            
+            result = []
+            for session in sessions:
+                participants = []
+                amounts = []
+                for participant in session.participants:
+                    participants.append(participant.address)
+                    amounts.append(participant.amount)
+                
+                result.append({
+                    'session_id': session.sessionId,
+                    'participants': participants,
+                    'amounts': amounts,
+                    'amount': session.amount,  # Ajouter le montant de la session
+                    'status': session.status,
+                    'created_at': session.createdAt.timestamp(),
+                    'completed_at': session.completedAt.timestamp() if session.completedAt else None,
+                    'transaction_hash': session.transactionHash,
+                    'anonymity_set': len(participants) if session.status == 'COMPLETED' else 0
+                })
+            
+            return result
+            
+        except Exception as e:
+            print(f"Erreur lors de la récupération des sessions: {e}")
+            return []
     
     def analyze_anonymity(self, session_id: str) -> Dict:
         """Analyser le niveau d'anonymat d'une session"""
@@ -158,7 +227,7 @@ class CoinJoinManager:
         if not session_info:
             return {'error': 'Session non trouvée'}
             
-        if session_info['status'] != 'completed':
+        if session_info['status'] != 'COMPLETED':
             return {'error': 'Session non terminée'}
         
         num_participants = len(session_info['participants'])
@@ -190,62 +259,37 @@ class CoinJoinManager:
         else:
             return "Faible"
     
-    def simulate_multiple_coinjoins(self, num_sessions: int = 5) -> List[Dict]:
-        """Simuler plusieurs sessions CoinJoin pour tester"""
-        results = []
-        
-        for i in range(num_sessions):
-            # Créer une session avec un montant aléatoire
-            amount = random.uniform(self.min_amount, self.max_amount)
-            num_participants = random.randint(self.min_participants, self.max_participants)
-            
-            session_id = self.create_session(amount, num_participants)
-            
-            # Simuler des participants qui rejoignent
-            for j in range(num_participants - 1):
-                participant_address = f"test_address_{i}_{j}"
-                self.join_session(session_id, participant_address, amount)
-            
-            # Exécuter la session
-            tx_hash = self.execute_coinjoin(session_id)
-            
-            # Analyser l'anonymat
-            analysis = self.analyze_anonymity(session_id)
-            
-            results.append({
-                'session_id': session_id,
-                'amount': amount,
-                'participants': num_participants,
-                'transaction_hash': tx_hash,
-                'analysis': analysis
-            })
-        
-        return results
+
     
     def get_statistics(self) -> Dict:
         """Obtenir des statistiques sur toutes les sessions"""
-        all_sessions = self.get_all_sessions()
-        
-        if not all_sessions:
-            return {'error': 'Aucune session trouvée'}
-        
-        total_sessions = len(all_sessions)
-        completed_sessions = len([s for s in all_sessions if s['status'] == 'completed'])
-        failed_sessions = len([s for s in all_sessions if s['status'] == 'failed'])
-        
-        total_participants = sum(len(s['participants']) for s in all_sessions)
-        total_amount = sum(sum(s['amounts']) for s in all_sessions)
-        
-        avg_anonymity_set = 0
-        if completed_sessions > 0:
-            avg_anonymity_set = sum(s['anonymity_set'] for s in all_sessions if s['status'] == 'completed') / completed_sessions
-        
-        return {
-            'total_sessions': total_sessions,
-            'completed_sessions': completed_sessions,
-            'failed_sessions': failed_sessions,
-            'success_rate': completed_sessions / total_sessions if total_sessions > 0 else 0,
-            'total_participants': total_participants,
-            'total_amount': total_amount,
-            'average_anonymity_set': avg_anonymity_set
-        }
+        try:
+            all_sessions = self.get_all_sessions()
+            
+            if not all_sessions:
+                return {'error': 'Aucune session trouvée'}
+            
+            total_sessions = len(all_sessions)
+            completed_sessions = len([s for s in all_sessions if s['status'] == 'COMPLETED'])
+            failed_sessions = len([s for s in all_sessions if s['status'] == 'FAILED'])
+            
+            total_participants = sum(len(s['participants']) for s in all_sessions)
+            total_amount = sum(sum(s['amounts']) for s in all_sessions)
+            
+            avg_anonymity_set = 0
+            if completed_sessions > 0:
+                avg_anonymity_set = sum(s['anonymity_set'] for s in all_sessions if s['status'] == 'COMPLETED') / completed_sessions
+            
+            return {
+                'total_sessions': total_sessions,
+                'completed_sessions': completed_sessions,
+                'failed_sessions': failed_sessions,
+                'success_rate': completed_sessions / total_sessions if total_sessions > 0 else 0,
+                'total_participants': total_participants,
+                'total_amount': total_amount,
+                'average_anonymity_set': avg_anonymity_set
+            }
+            
+        except Exception as e:
+            print(f"Erreur lors du calcul des statistiques: {e}")
+            return {'error': 'Erreur lors du calcul des statistiques'}

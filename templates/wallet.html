@@ -16,8 +16,7 @@
         <div class="card bg-dark border-primary">
             <div class="card-body text-center">
                 <i class="fas fa-coins fa-3x text-primary mb-3"></i>
-                <h3 class="text-primary">{{ "%.8f"|format(balance.total or 0) }} BTC</h3>
-                <p class="text-muted mb-0">Solde total du portefeuille</p>
+                <h3 class="text-primary" id="total-balance-js">Chargement...</h3>
             </div>
         </div>
     </div>
@@ -81,18 +80,18 @@
                             <tr>
                                 <td>{{ loop.index0 }}</td>
                                 <td>
-                                    <code class="text-primary">{{ address }}</code>
-                                    <button class="btn btn-sm btn-outline-primary ms-2" onclick="copyToClipboard('{{ address }}')">
+                                    <code class="text-primary">{{ address.address }}</code>
+                                    <button class="btn btn-sm btn-outline-primary ms-2" onclick="copyToClipboard('{{ address.address }}')">
                                         <i class="fas fa-copy"></i>
                                     </button>
                                 </td>
                                 <td>
-                                    <span class="address-balance" data-address="{{ address }}">
+                                    <span class="address-balance" data-address="{{ address.address }}">
                                         <i class="fas fa-spinner fa-spin"></i> Chargement...
                                     </span>
                                 </td>
                                 <td>
-                                    <a href="https://mempool.space/testnet/address/{{ address }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                    <a href="https://mempool.space/testnet/address/{{ address.address }}" target="_blank" class="btn btn-sm btn-outline-success">
                                         <i class="fas fa-external-link-alt"></i> Explorer
                                     </a>
                                 </td>
@@ -282,11 +281,17 @@ function loadAddressBalances() {
     const balanceElements = document.querySelectorAll('.address-balance');
     balanceElements.forEach(element => {
         const address = element.dataset.address;
-        fetch(`/api/wallet/balance/${address}`)
+        fetch(`https://mempool.space/testnet/api/address/${address}`)
             .then(response => response.json())
             .then(data => {
-                if (data.balance !== undefined) {
-                    element.innerHTML = `<span class="text-success">${(data.balance / 100000000).toFixed(8)} BTC</span>`;
+                if (data.chain_stats.funded_txo_sum !== undefined) {
+                    element.innerHTML = `<span class="text-success">${(data.chain_stats.funded_txo_sum / 100000000).toFixed(8)} BTC</span>`;
+                    // Additionner les soldes comme des nombres
+                    let totalBalanceElem = document.getElementById('total-balance-js');
+                    let currentBalance = parseFloat(totalBalanceElem.dataset.total || "0");
+                    let newBalance = currentBalance + (data.chain_stats.funded_txo_sum / 100000000);
+                    totalBalanceElem.dataset.total = newBalance; // stocker la somme courante
+                    totalBalanceElem.innerText = newBalance.toFixed(8) + " BTC";
                 } else {
                     element.innerHTML = '<span class="text-muted">0.00000000 BTC</span>';
                 }

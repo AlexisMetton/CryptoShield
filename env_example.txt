@@ -1,14 +1,20 @@
-# Configuration CryptoShield
+# Configuration Flask
+SECRET_KEY=your-secret-key-here
 FLASK_ENV=development
 FLASK_DEBUG=True
-SECRET_KEY=your-secret-key-here
 
 # Configuration Bitcoin Testnet
 BITCOIN_TESTNET=True
 BITCOIN_RPC_HOST=localhost
 BITCOIN_RPC_PORT=18332
-BITCOIN_RPC_USER=your-rpc-user
+BITCOIN_RPC_USER=your-rpc-username
 BITCOIN_RPC_PASSWORD=your-rpc-password
+
+# Configuration PostgreSQL
+DATABASE_URL="postgres://postgres:admin@localhost:5432/cryptoshield"
+
+# Configuration Prisma
+PRISMA_GENERATE_DATAPROXY=false
 
 # Configuration CoinJoin
 COINJOIN_MIN_PARTICIPANTS=3

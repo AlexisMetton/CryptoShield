@@ -22,11 +22,42 @@ app = Flask(__name__)
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-production')
 socketio = SocketIO(app, cors_allowed_origins="*")
 
+# Filtres personnalisés pour les templates
+@app.template_filter('datetime')
+def datetime_filter(timestamp):
+    """Filtre pour formater les timestamps"""
+    if timestamp is None:
+        return "N/A"
+    
+    # Si c'est un timestamp (float/int), le convertir en datetime
+    if isinstance(timestamp, (int, float)):
+        dt = datetime.fromtimestamp(timestamp)
+    else:
+        dt = timestamp
+    
+    # Formater en français
+    return dt.strftime("%d/%m/%Y à %H:%M:%S")
+
+@app.template_filter('enumerate')
+def enumerate_filter(iterable):
+    """Filtre pour énumérer les éléments d'une liste"""
+    return list(enumerate(iterable))
+
 # Initialiser les gestionnaires
 coinjoin_manager = CoinJoinManager()
 testnet_connection = TestnetConnection()
 wallet = BitcoinWallet()
 faucet_helper = FaucetHelper()
+
+# Ajouter des fonctions globales aux templates
+@app.context_processor
+def utility_processor():
+    """Ajouter des fonctions utilitaires aux templates"""
+    return {
+        'enumerate': enumerate,
+        'len': len,
+        'range': range
+    }
 
 @app.route('/')
 def index():
@@ -39,8 +70,8 @@ def dashboard():
     # Obtenir les statistiques
     stats = coinjoin_manager.get_statistics()
     
-    # Obtenir les sessions récentes
-    sessions = coinjoin_manager.get_all_sessions()[-5:]  # 5 dernières sessions
+    # Obtenir toutes les sessions
+    sessions = coinjoin_manager.get_all_sessions()
     
     return render_template('dashboard.html', stats=stats, sessions=sessions)
 
@@ -75,12 +106,23 @@ def session_details(session_id):
     
     # Analyser l'anonymat si la session est terminée
     anonymity_analysis = None
-    if session_info['status'] == 'completed':
+    if session_info['status'] == 'COMPLETED':
         anonymity_analysis = coinjoin_manager.analyze_anonymity(session_id)
     
     return render_template('session_details.html', 
                          session=session_info, 
                          analysis=anonymity_analysis)
+
+@app.route('/session/<session_id>/manage')
+def manage_session(session_id):
+    """Gérer une session CoinJoin (ajouter participants, exécuter)"""
+    session_info = coinjoin_manager.get_session_info(session_id)
+    
+    if not session_info:
+        flash('Session non trouvée', 'error')
+        return redirect(url_for('dashboard'))
+    
+    return render_template('manage_session.html', session=session_info)
 
 @app.route('/api/sessions')
 def api_sessions():
@@ -121,22 +163,37 @@ def api_analyze_session(session_id):
     analysis = coinjoin_manager.analyze_anonymity(session_id)
     return jsonify(analysis)
 
-@app.route('/api/simulate')
-def api_simulate():
-    """API pour simuler plusieurs sessions CoinJoin"""
+@app.route('/api/session/<session_id>/join', methods=['POST'])
+def api_join_session(session_id):
+    """API pour rejoindre une session CoinJoin"""
     try:
-        num_sessions = int(request.args.get('num_sessions', 5))
-        results = coinjoin_manager.simulate_multiple_coinjoins(num_sessions)
-        return jsonify({
-            'success': True,
-            'results': results,
-            'message': f'{num_sessions} sessions simulées avec succès'
-        })
+        data = request.get_json()
+        participant_address = data.get('address')
+        amount = float(data.get('amount'))
+        
+        if not participant_address:
+            return jsonify({'error': 'Adresse requise'}), 400
+        
+        success = coinjoin_manager.join_session(session_id, participant_address, amount)
+        
+        if success:
+            return jsonify({
+                'success': True,
+                'message': 'Session rejoint avec succès'
+            })
+        else:
+            return jsonify({
+                'success': False,
+                'error': 'Impossible de rejoindre la session'
+            }), 400
+            
     except Exception as e:
         return jsonify({
             'success': False,
             'error': str(e)
         }), 400
+
+
 
 @app.route('/api/statistics')
 def api_statistics():
@@ -148,7 +205,7 @@ def api_statistics():
 def wallet_page():
     """Page du portefeuille"""
     balance = wallet.get_balance()
-    addresses = wallet.addresses
+    addresses = wallet.get_all_addresses()
     utxos = wallet.get_available_utxos()
     
     return render_template('wallet.html', 
@@ -160,7 +217,8 @@ def wallet_page():
 def api_generate_address():
     """API pour générer une nouvelle adresse"""
     try:
-        index = len(wallet.addresses)
+        addresses = wallet.get_all_addresses()
+        index = len(addresses)
         address = wallet.generate_address(index)
         return jsonify({
             'success': True,
